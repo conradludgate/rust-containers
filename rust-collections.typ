@@ -99,7 +99,7 @@
     let parent = calc.floor((i - 1) / 2)
     let (px, py) = positions.at(parent)
     let (x, y) = positions.at(i)
-    line((px, -py), (x, -y), stroke: 1pt + gray)
+    line((px, -py), (x, -y), stroke: 1.4pt + connector)
   }
   for (i, item) in items.enumerate() {
     let (x, y) = positions.at(i)
@@ -150,7 +150,7 @@
     ("", white, "unused slot"),
   ).enumerate() {
     let y = 29 + i * 32
-    field(0, y, blue(name), color)
+    field(0, y, name, color)
     label(80, y + 13, meaning)
   }
   allocation(0, 189, word, height: 26)

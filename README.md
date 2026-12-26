@@ -1,12 +1,16 @@
 # Rust container cheat sheets
 
-An editable [Typst](https://typst.app/) redraw of Raph Levien’s [Rust container cheat sheet, version 0.0.4](https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit). Both pages use [CeTZ](https://typst.app/universe/package/cetz/) for the memory cells, arrows and braces.
+Four illustrated guides to how Rust containers store and share data. The first page adapts Raph Levien’s [original cheat sheet](https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit). All four pages are editable [Typst](https://typst.app/) documents drawn with [CeTZ](https://typst.app/universe/package/cetz/).
+
+[Core containers](rust-containers.svg) · [Collections](rust-collections.svg) · [BTreeMap](rust-btree.svg) · [HashMap](rust-hashmap.svg)
+
+The diagrams show example layouts. Field order, node capacities and probing details can vary by implementation or target. The high-contrast palette pairs colours with labels, arrows and line weights so you can follow lookups without relying on colour alone.
 
 ## 01 · Core containers and pointers
 
 [![Memory layouts of Rust containers, references, trait objects and enums](rust-containers.svg)](rust-containers.svg)
 
-The redraw shows the inline lock used by [`Mutex<T>` on Linux](https://doc.rust-lang.org/src/std/sys/sync/mutex/futex.rs.html) and compares `Option<u8>` with [`Option<NonZeroU8>`](https://doc.rust-lang.org/std/option/index.html#representation). Treat it as a visual guide. Rust does not guarantee all the field orders and layouts shown here.
+The redraw shows the inline lock used by [`Mutex<T>` on Linux](https://doc.rust-lang.org/src/std/sys/sync/mutex/futex.rs.html) and compares `Option<u8>` with [`Option<NonZeroU8>`](https://doc.rust-lang.org/std/option/index.html#representation).
 
 ## 02 · Collections and allocation
 
@@ -14,13 +18,32 @@ The redraw shows the inline lock used by [`Mutex<T>` on Linux](https://doc.rust-
 
 Compare the allocations behind `Arc<[T]>` and `Arc<Vec<T>>`, follow a wrapped deque in logical order and see how a nine-element max-heap fits in a vector.
 
+## 03 · BTreeMap
+
+[![BTreeMap lookup from the root through edge 1 to key 42 in the middle leaf](rust-btree.svg)](rust-btree.svg)
+
+Follow `get(&42)` into a leaf and compare it with `get(&30)`, which finds its value in the root. Each [node](https://doc.rust-lang.org/src/alloc/collections/btree/node.rs.html) stores keys and values in separate arrays. The same index pairs a key with its value.
+
+## 04 · HashMap
+
+[![Hashbrown allocation and two probe groups showing a fingerprint collision followed by a key match](rust-hashmap.svg)](rust-hashmap.svg)
+
+See how [hashbrown](https://docs.rs/hashbrown/latest/src/hashbrown/raw.rs.html) stores buckets and control bytes in one allocation. The outlined copy of the first 16 control bytes lets a probe wrap around in a single load. In the example, bucket 30 matches the fingerprint, but only bucket 14 matches the key.
+
 ## Render the sheets
 
-Each page compiles independently. [Page one](rust-containers.typ) and [page two](rust-collections.typ) both import [drawing.typ](drawing.typ). Keep all three files together, [install Typst](https://github.com/typst/typst#installation) and run these commands from the repository root.
+Each page compiles independently. Keep its source beside [drawing.typ](drawing.typ), which defines the palette and shared drawing helpers. [Install Typst](https://github.com/typst/typst#installation) and run these commands from the repository root.
+
+| Page | Typst source |
+| --- | --- |
+| 01 · Core containers and pointers | [rust-containers.typ](rust-containers.typ) |
+| 02 · Collections and allocation | [rust-collections.typ](rust-collections.typ) |
+| 03 · BTreeMap | [rust-btree.typ](rust-btree.typ) |
+| 04 · HashMap | [rust-hashmap.typ](rust-hashmap.typ) |
 
 ```sh
-# Generate both PDFs and refresh the README previews
-for page in rust-containers rust-collections; do
+# Generate the PDFs and refresh the README previews
+for page in rust-containers rust-collections rust-btree rust-hashmap; do
   typst compile "$page.typ"
   typst compile "$page.typ" "$page.svg"
 done
@@ -31,7 +54,7 @@ typst compile --ppi 144 rust-collections.typ rust-collections.png
 
 Typst downloads CeTZ 0.4.2 on the first build. The reference render used Typst 0.15.2 with Liberation Sans, DejaVu Sans Mono and Z003 (URW Base 35). Other fonts may shift the labels.
 
-For a live preview, run `typst watch rust-containers.typ` and open the PDF in a viewer that reloads on change. Regenerate both SVGs after changing shared drawing helpers. The drawing helpers take coordinates in points measured from the top left.
+For a live preview, run `typst watch rust-containers.typ` and open the PDF in a viewer that reloads on change. Regenerate all four SVGs after changing shared drawing helpers. The drawing helpers take coordinates in points measured from the top left.
 
 ## History
 

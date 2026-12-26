@@ -68,13 +68,13 @@
 // The reverse conversion reuses the boxed slice's storage.
 #let conversions() = {
   let style = (
-    stroke: (paint: rgb("#555555"), thickness: 1.3pt, dash: (6pt, 5pt)),
-    mark: (end: "stealth", fill: rgb("#666666"), length: 10pt, width: 8pt),
+    stroke: (paint: connector, thickness: 1.3pt, dash: (6pt, 5pt)),
+    mark: (end: "stealth", fill: connector, length: 10pt, width: 8pt),
   )
   bezier((364, -36), (556, -36), (420, -10), (512, -10), ..style)
   bezier((600, -228), (427, -228), (560, -255), (470, -254), ..style)
   for (x, y, name) in ((403, 34, "into_boxed_slice"), (481, 235, "into_vec")) {
-    label(x, y, text(font: "DejaVu Sans Mono", size: 12.5pt, fill: gray, name))
+    label(x, y, text(font: "DejaVu Sans Mono", size: 12.5pt, fill: connector, name))
   }
 }
 
@@ -97,7 +97,7 @@
   arrow((304, 26), (258, 166), dark: true)
 
   let entries = (
-    (blue("destructor"), function), ("size", count), ("align", count),
+    ("destructor", function), ("size", count), ("align", count),
     ("method1", function), ("method2", function),
   )
   for (i, (name, color)) in entries.enumerate() {
@@ -193,7 +193,7 @@
     (158, "fn", function, "4/8 bytes"),
   )
   for (y, name, color, description) in samples {
-    field(0, y, blue(name), color)
+    field(0, y, name, color)
     label(80, y + 14, description)
   }
   allocation(-25, 207, 115)
