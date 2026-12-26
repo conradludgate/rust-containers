@@ -202,6 +202,14 @@
   arrow((32, 26), (49, 63))
 }
 
+// A Weak made by downgrade points into the same allocation as its
+// strong counterpart. It keeps the storage alive without keeping T alive.
+#let weak-handle(module) = {
+  label(77, 13, code(module + "::" + blue("Weak") + "<T>"))
+  field(0, 0, "ptr", pointer)
+  arrow((32, 0), (49, -37))
+}
+
 // A MutexGuard grants exclusive access to T and unlocks on drop.
 // Poisoning warns later callers that a panic may have interrupted an update.
 // Linux stores the futex word inline. Uncontended locking uses atomics,
@@ -303,6 +311,8 @@
   panel(394, 504, shared-owner("Arc", atomic))
   deref((208, 530), (179, 427))
   deref((373, 517), (249, 427))
+  panel(86, 630, weak-handle("rc"))
+  panel(394, 630, weak-handle("sync"))
   panel(724, 504, mutex())
   panel(556, 719, cells())
 
