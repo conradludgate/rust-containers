@@ -1,24 +1,37 @@
-# Rust container cheat sheet
+# Rust container cheat sheets
 
-An editable [Typst](https://typst.app/) redraw of Raph Levien’s [Rust container cheat sheet, version 0.0.4](https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit). The diagram uses [CeTZ](https://typst.app/universe/package/cetz/) for the memory cells, arrows and braces.
+An editable [Typst](https://typst.app/) redraw of Raph Levien’s [Rust container cheat sheet, version 0.0.4](https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit). Both pages use [CeTZ](https://typst.app/universe/package/cetz/) for the memory cells, arrows and braces.
+
+## 01 · Core containers and pointers
 
 [![Memory layouts of Rust containers, references, trait objects and enums](rust-containers.svg)](rust-containers.svg)
 
 The redraw shows the inline lock used by [`Mutex<T>` on Linux](https://doc.rust-lang.org/src/std/sys/sync/mutex/futex.rs.html) and compares `Option<u8>` with [`Option<NonZeroU8>`](https://doc.rust-lang.org/std/option/index.html#representation). Treat it as a visual guide. Rust does not guarantee all the field orders and layouts shown here.
 
-## Render the sheet
+## 02 · Collections and allocation
 
-Open [the SVG](rust-containers.svg) to view it directly. To rebuild it, [install Typst](https://github.com/typst/typst#installation) and run any of these commands from the repository root.
+[![Arrays, boxed arrays, shared slices and vectors, Cow, LinkedList, VecDeque and BinaryHeap](rust-collections.svg)](rust-collections.svg)
+
+Compare the allocations behind `Arc<[T]>` and `Arc<Vec<T>>`, follow a wrapped deque in logical order and see how a nine-element max-heap fits in a vector.
+
+## Render the sheets
+
+Each page compiles independently. [Page one](rust-containers.typ) and [page two](rust-collections.typ) both import [drawing.typ](drawing.typ). Keep all three files together, [install Typst](https://github.com/typst/typst#installation) and run these commands from the repository root.
 
 ```sh
-typst compile rust-containers.typ
-typst compile rust-containers.typ rust-containers.svg
-typst compile --ppi 72 rust-containers.typ rust-containers.png
+# Generate both PDFs and refresh the README previews
+for page in rust-containers rust-collections; do
+  typst compile "$page.typ"
+  typst compile "$page.typ" "$page.svg"
+done
+
+# Export page two as a 3072 × 1710 PNG
+typst compile --ppi 144 rust-collections.typ rust-collections.png
 ```
 
-The first command produces a PDF. The last produces a 1536 × 855 PNG. Typst downloads CeTZ 0.4.2 on the first build. The reference render used Typst 0.15.2 with Liberation Sans, DejaVu Sans Mono and Z003 (URW Base 35). Other fonts may shift the labels.
+Typst downloads CeTZ 0.4.2 on the first build. The reference render used Typst 0.15.2 with Liberation Sans, DejaVu Sans Mono and Z003 (URW Base 35). Other fonts may shift the labels.
 
-For a live preview, run `typst watch rust-containers.typ` and open the PDF in a viewer that reloads on change. Edit [rust-containers.typ](rust-containers.typ) and regenerate the SVG before committing. The drawing helpers take coordinates in points measured from the top left.
+For a live preview, run `typst watch rust-containers.typ` and open the PDF in a viewer that reloads on change. Regenerate both SVGs after changing shared drawing helpers. The drawing helpers take coordinates in points measured from the top left.
 
 ## History
 
