@@ -204,16 +204,13 @@
 
 // A MutexGuard grants exclusive access to T and unlocks on drop.
 // Poisoning warns later callers that a panic may have interrupted an update.
-// The separately allocated raw mutex and parking_lot note reproduce the
-// historical sheet. Current implementations vary by target.
-#let historical-mutex() = {
+// Linux stores the futex word inline. Uncontended locking uses atomics,
+// and a waiting thread can sleep on the same word via the kernel.
+#let mutex() = {
   title(0, -13, "Mutex")
-  row(0, 0, (("inner", pointer), ("poison", count), ("T", value, 115)), gap: 0.5)
-  allocation(1, 51, 116)
-  field(13, 66, "mutex", atomic, width: 91)
-  arrow((26, 26), (52, 65))
-  label(-6, 113, small([Consider using #blue("parking_lot"), which]))
-  label(-6, 131, small([doesn’t allocate the raw mutex]))
+  row(0, 0, (("lock", atomic), ("poison", atomic), ("T", value, 115)), gap: 0.5)
+  label(0, 45, small([Lock state is inline on Linux.]))
+  label(0, 64, small([No separate heap allocation.]))
 }
 
 // Cell allows replacement through a shared reference without lending out
@@ -243,30 +240,37 @@
   label(-5, 111, small([Also basis of #blue("Result"), #blue("Cow"), etc.]))
 }
 
-// Some carries T and None carries no payload. A bit pattern that T cannot
-// use (a niche) may encode None in the same space. For example, references
-// cannot be null, so Option<&u8> can reserve null for None. The white box
-// on the right denotes this encoding, not uninitialised pointer storage.
-#let option(tagged: true) = {
-  title(1, -13, "Option")
-  label(-19, 31, small("or"))
-  let payload-x = if tagged {65} else {0}
-  for (y, name, color) in ((0, "T", value), (36, "", white)) {
-    if tagged { field(0, y, "tag", count) }
-    field(payload-x, y, name, color, width: 115)
-  }
-  if not tagged {
-    label(-1, 74, small([when T contains pointers]))
-    label(-1, 91, small([which #blue("can’t be null")]))
-  }
+// All 256 byte values are valid u8 payloads, so distinguishing None
+// requires more space. NonZeroU8 leaves zero available as a niche.
+// Both examples show the same two alternatives. The tag values on
+// the left illustrate a common encoding rather than a fixed ABI.
+#let options() = {
+  title(0, -13, "Option", arg: "<u8>")
+  title(178, -13, "Option", arg: "<NonZeroU8>")
+  label(-85, 13, mono("Some(42)"))
+  label(-85, 49, mono("None"))
+
+  row(0, 0, (("1", count), ("42", value)))
+  row(0, 36, (("0", count), ("", white)))
+  field(178, 0, "42", value)
+  field(178, 36, "0", white)
+
+  label(0, 80, small([Tag + value (2 bytes)]))
+  label(178, 80, small([Zero encodes None (1 byte)]))
+  label(0, 105, small([A #blue("niche") is a bit pattern the payload can’t use.]))
 }
 
 #let legend() = {
   label(1, -45, text(font: ("Z003", "Caveat", "Libertinus Serif"), size: 51pt, [Legend]))
-  let samples = ((0, "ptr", pointer), (53, "size", count), (106, "atomic", atomic), (158, "fn", function))
-  for (y, name, color) in samples {
+  let samples = (
+    (0, "ptr", pointer, "4/8 bytes (usize)"),
+    (53, "size", count, "size, count or tag"),
+    (106, "atomic", atomic, "atomic state"),
+    (158, "fn", function, "4/8 bytes"),
+  )
+  for (y, name, color, description) in samples {
     field(0, y, blue(name), color)
-    label(80, y + 14, if name == "ptr" {[4/8 bytes (usize)]} else {[4/8 bytes]})
+    label(80, y + 14, description)
   }
   allocation(-25, 207, 115)
   label(-10, 234, code("allocation"))
@@ -299,13 +303,13 @@
   panel(394, 504, shared-owner("Arc", atomic))
   deref((208, 530), (179, 427))
   deref((373, 517), (249, 427))
-  panel(724, 504, historical-mutex())
+  panel(724, 504, mutex())
   panel(556, 719, cells())
 
   panel(1054, 498, tagged-enum())
-  panel(1054, 677, option())
-  panel(1273, 677, option(tagged: false))
+  panel(1090, 677, options())
   panel(1269, 137, legend())
   let original = "https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit"
-  label(31, 818, link(original)[Rust container cheat sheet, by Raph Levien, Copyright 2017 Google Inc., released under Creative Commons BY, 2017-04-21, version 0.0.4])
+  label(31, 818, link(original)[Adapted from Raph Levien’s Rust container cheat sheet v0.0.4, © 2017 Google Inc. (CC BY)])
+  label(1269, 818, link("https://creativecommons.org/licenses/by/4.0/")[Adaptation · CC BY 4.0])
 }))

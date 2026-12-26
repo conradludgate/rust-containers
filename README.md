@@ -4,7 +4,7 @@ An editable [Typst](https://typst.app/) redraw of Raph Levien’s [Rust containe
 
 [![Memory layouts of Rust containers, references, trait objects and enums](rust-containers.svg)](rust-containers.svg)
 
-The drawing preserves the original’s historical implementation details, including the heap allocation shown for `Mutex<T>`. Treat it as a visual guide. Rust does not guarantee all the field orders and layouts shown here.
+The redraw shows the inline lock used by [`Mutex<T>` on Linux](https://doc.rust-lang.org/src/std/sys/sync/mutex/futex.rs.html) and compares `Option<u8>` with [`Option<NonZeroU8>`](https://doc.rust-lang.org/std/option/index.html#representation). Treat it as a visual guide. Rust does not guarantee all the field orders and layouts shown here.
 
 ## Render the sheet
 
